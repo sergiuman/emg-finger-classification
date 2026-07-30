@@ -1,0 +1,16 @@
+# Python / Virtual Environment
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data & Saved Sessions (optional)
+data/saved_sessions/
+
+# OS / IDE generated
+.DS_Store
+.vscode/
+.idea/
+*.log

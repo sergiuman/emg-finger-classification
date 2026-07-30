@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sEMG Finger Flexion Classification System (Man et al.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Section h: Top Menu Bar -->
+    <header class="menu-bar shadow-sm">
+      <div class="brand">
+        <div class="logo-icon">⚡</div>
+        <div class="brand-title">sEMG Classifier <span>v4.0 (PhD Reproduction)</span></div>
+      </div>
+      <nav class="nav-menus">
+        <div class="dropdown">
+          <button class="menu-btn">File ▾</button>
+          <div class="dropdown-content">
+            <a href="#" id="btn-load-subject">Load Subject Data...</a>
+            <a href="#" id="btn-export-session">Export Session Data...</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="menu-btn">Session ▾</button>
+          <div class="dropdown-content">
+            <a href="#" id="mode-vis">Visualization Mode</a>
+            <a href="#" id="mode-train">Training Mode (MVC & 40% Contraction)</a>
+            <a href="#" id="mode-test-free">Test Mode: Free Test</a>
+            <a href="#" id="mode-test-active">Test Mode: Active Test</a>
+            <a href="#" id="mode-test-temp">Test Mode: Temporized Test</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="menu-btn">Actions ▾</button>
+          <div class="dropdown-content">
+            <a href="#" id="act-start-vis">Start Signal Monitor</a>
+            <a href="#" id="act-start-acq">Start Acquisition</a>
+            <a href="#" id="act-stop-acq">Stop Acquisition</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="menu-btn">Classifier ▾</button>
+          <div class="dropdown-content">
+            <a href="#" id="clf-train-now">Train Neural Network (12-20-4 FFNN)</a>
+            <a href="#" id="clf-init-weights">Reset Model Weights</a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="mode-badge" id="current-mode-display">
+        <span class="pulse-dot"></span>
+        <span id="mode-label">Visualization Mode</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="main-layout">
+      <!-- Left Column: Controls & Information -->
+      <aside class="sidebar-left">
+        <!-- Section a: Subject Information Panel -->
+        <section class="panel glass-panel section-subject">
+          <div class="panel-header">
+            <h3>Subject Information</h3>
+            <span class="badge">Section a</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Preset Subject:</label>
+              <select id="select-preset-subject" class="input-field">
+                <option value="1">Subject 1 (Age: 27, M)</option>
+                <option value="2">Subject 2 (Age: 25, M)</option>
+                <option value="3">Subject 3 (Age: 29, M)</option>
+                <option value="4">Subject 4 (Age: 24, M)</option>
+                <option value="5">Subject 5 (Age: 31, M)</option>
+                <option value="6">Subject 6 (Age: 24, M)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name:</label>
+                <input type="text" id="subj-fname" value="Sergiu" class="input-field" />
+              </div>
+              <div class="form-group">
+                <label>Family Name:</label>
+                <input type="text" id="subj-lname" value="Man" class="input-field" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Weight (kg):</label>
+                <input type="number" id="subj-weight" value="72" class="input-field" />
+              </div>
+              <div class="form-group">
+                <label>Height (cm):</label>
+                <input type="number" id="subj-height" value="178" class="input-field" />
+              </div>
+              <div class="form-group">
+                <label>Sex:</label>
+                <select id="subj-sex" class="input-field">
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Protocol Code / Pathology:</label>
+              <input type="text" id="subj-protocol" value="TEST_FLEX_04" class="input-field" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section b: Temporizing Acquisition & Control Section -->
+        <section class="panel glass-panel section-control">
+          <div class="panel-header">
+            <h3>Acquisition & Control</h3>
+            <span class="badge">Section b</span>
+          </div>
+          <div class="control-row">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-timed" checked />
+              <span class="checkmark"></span> Timed Acquisition
+            </label>
+          </div>
+          <div class="form-row mt-2">
+            <div class="form-group">
+              <label>Acquisition Time (s):</label>
+              <input type="number" id="input-acq-time" value="60" min="5" max="300" class="input-field" />
+            </div>
+            <div class="form-group">
+              <label>Refresh Rate (s):</label>
+              <input type="number" id="input-refresh-rate" value="0.25" step="0.05" min="0.1" class="input-field" />
+            </div>
+          </div>
+          <div class="action-buttons mt-3">
+            <button id="btn-run-simulation" class="btn btn-primary">▶ Start Live Simulation</button>
+            <button id="btn-stop-simulation" class="btn btn-danger" disabled>⏹ Stop</button>
+          </div>
+        </section>
+
+        <!-- Section f: Forearm Electrode Placement -->
+        <section class="panel glass-panel section-forearm">
+          <div class="panel-header">
+            <h3>Forearm Electrode Placement</h3>
+            <span class="badge">Section f</span>
+          </div>
+          <div class="forearm-diagram">
+            <div class="forearm-svg-container">
+              <svg viewBox="0 0 300 120" class="forearm-svg">
+                <path d="M 10,60 Q 80,20 180,30 Q 250,35 290,50 Q 290,70 250,85 Q 180,95 80,100 Z" fill="rgba(255,255,255,0.05)" stroke="#3b82f6" stroke-width="2" />
+                <!-- Electrode Arrays 1,2,3,4 -->
+                <g class="array-marker" id="array-marker-1">
+                  <circle cx="80" cy="50" r="10" class="elec-circle" />
+                  <text x="80" y="54" text-anchor="middle" class="elec-label">1</text>
+                </g>
+                <g class="array-marker" id="array-marker-2">
+                  <circle cx="120" cy="55" r="10" class="elec-circle" />
+                  <text x="120" y="59" text-anchor="middle" class="elec-label">2</text>
+                </g>
+                <g class="array-marker" id="array-marker-3">
+                  <circle cx="160" cy="60" r="10" class="elec-circle" />
+                  <text x="160" y="64" text-anchor="middle" class="elec-label">3</text>
+                </g>
+                <g class="array-marker" id="array-marker-4">
+                  <circle cx="200" cy="65" r="10" class="elec-circle" />
+                  <text x="200" y="69" text-anchor="middle" class="elec-label">4</text>
+                </g>
+                <!-- Reference Strip 5 -->
+                <rect x="250" y="45" width="20" height="30" rx="3" fill="#ef4444" opacity="0.8" />
+                <text x="260" y="64" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">5</text>
+              </svg>
+            </div>
+            <div class="legend-text">
+              1: Index array | 2: Middle array | 3: Ring array | 4: Little array | 5: Reference strip
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Column: Visual Feedback & Waveforms -->
+      <section class="workspace-center">
+        <!-- Section c: Hand Representation & Force Indicators -->
+        <section class="panel glass-panel section-hand">
+          <div class="panel-header">
+            <h3>Hand Visual Feedback & Isometric Force Indicators</h3>
+            <span class="badge">Section c</span>
+          </div>
+
+          <div class="hand-visualization-grid">
+            <!-- Hand Display with Finger Target Triangles & Classification Circles -->
+            <div class="hand-canvas-box">
+              <svg viewBox="0 0 320 280" class="hand-svg">
+                <!-- Wrist & Palm -->
+                <path d="M 90,260 L 90,180 Q 80,140 90,110 L 230,110 Q 240,140 230,180 L 230,260 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                <!-- Thumb -->
+                <path d="M 90,170 Q 50,140 40,100 Q 40,80 60,85 Q 85,110 100,130 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                <!-- Index Finger -->
+                <path d="M 105,110 L 105,40 Q 105,20 120,20 Q 135,20 135,40 L 135,110 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                <!-- Middle Finger -->
+                <path d="M 140,110 L 140,25 Q 140,10 155,10 Q 170,10 170,25 L 170,110 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                <!-- Ring Finger -->
+                <path d="M 175,110 L 175,35 Q 175,20 190,20 Q 205,20 205,35 L 205,110 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+                <!-- Little Finger -->
+                <path d="M 210,110 L 210,55 Q 210,40 222,40 Q 235,40 235,55 L 235,110 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+
+                <!-- Green Target Triangles (Active/Temporized Mode) -->
+                <polygon points="120,5 110,18 130,18" class="target-triangle" id="target-tri-Index" />
+                <polygon points="155,-5 145,8 165,8" class="target-triangle" id="target-tri-Middle" />
+                <polygon points="190,5 180,18 200,18" class="target-triangle" id="target-tri-Ring" />
+                <polygon points="222,25 212,38 232,38" class="target-triangle" id="target-tri-Little" />
+
+                <!-- Red Stable Classification Circles (Classifier Output Feedback) -->
+                <circle cx="120" cy="65" r="14" class="clf-circle" id="clf-circle-Index" />
+                <circle cx="155" cy="55" r="14" class="clf-circle" id="clf-circle-Middle" />
+                <circle cx="190" cy="65" r="14" class="clf-circle" id="clf-circle-Ring" />
+                <circle cx="222" cy="80" r="14" class="clf-circle" id="clf-circle-Little" />
+              </svg>
+            </div>
+
+            <!-- 4 Finger Force Meters (0 - 100% MVC) -->
+            <div class="force-meters-container">
+              <div class="force-meter-col" data-finger="Index">
+                <span class="finger-title">Index</span>
+                <div class="meter-bar-track">
+                  <div class="target-line" style="bottom: 40%;" title="Target: 40% MVC"></div>
+                  <div class="meter-fill" id="force-fill-Index" style="height: 0%;"></div>
+                </div>
+                <span class="force-val" id="force-val-Index">0%</span>
+              </div>
+              <div class="force-meter-col" data-finger="Middle">
+                <span class="finger-title">Middle</span>
+                <div class="meter-bar-track">
+                  <div class="target-line" style="bottom: 40%;" title="Target: 40% MVC"></div>
+                  <div class="meter-fill" id="force-fill-Middle" style="height: 0%;"></div>
+                </div>
+                <span class="force-val" id="force-val-Middle">0%</span>
+              </div>
+              <div class="force-meter-col" data-finger="Ring">
+                <span class="finger-title">Ring</span>
+                <div class="meter-bar-track">
+                  <div class="target-line" style="bottom: 40%;" title="Target: 40% MVC"></div>
+                  <div class="meter-fill" id="force-fill-Ring" style="height: 0%;"></div>
+                </div>
+                <span class="force-val" id="force-val-Ring">0%</span>
+              </div>
+              <div class="force-meter-col" data-finger="Little">
+                <span class="finger-title">Little</span>
+                <div class="meter-bar-track">
+                  <div class="target-line" style="bottom: 40%;" title="Target: 40% MVC"></div>
+                  <div class="meter-fill" id="force-fill-Little" style="height: 0%;"></div>
+                </div>
+                <span class="force-val" id="force-val-Little">0%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section d: 4x3 EMG Coloured Bars (Heatmap Grid) -->
+        <section class="panel glass-panel section-emg-bars">
+          <div class="panel-header">
+            <h3>EMG Coloured Bars (12-Channel RMS Heatmap)</h3>
+            <span class="badge">Section d</span>
+          </div>
+
+          <div class="emg-grid-container">
+            <div class="grid-column" id="col-array-1">
+              <span class="array-hdr">Array 1 (Index)</span>
+              <div class="emg-bar-cell" id="bar-cell-0"><div class="bar-fill"></div><span class="bar-val">SD1</span></div>
+              <div class="emg-bar-cell" id="bar-cell-1"><div class="bar-fill"></div><span class="bar-val">SD2</span></div>
+              <div class="emg-bar-cell" id="bar-cell-2"><div class="bar-fill"></div><span class="bar-val">SD3</span></div>
+            </div>
+            <div class="grid-column" id="col-array-2">
+              <span class="array-hdr">Array 2 (Middle)</span>
+              <div class="emg-bar-cell" id="bar-cell-3"><div class="bar-fill"></div><span class="bar-val">SD1</span></div>
+              <div class="emg-bar-cell" id="bar-cell-4"><div class="bar-fill"></div><span class="bar-val">SD2</span></div>
+              <div class="emg-bar-cell" id="bar-cell-5"><div class="bar-fill"></div><span class="bar-val">SD3</span></div>
+            </div>
+            <div class="grid-column" id="col-array-3">
+              <span class="array-hdr">Array 3 (Ring)</span>
+              <div class="emg-bar-cell" id="bar-cell-6"><div class="bar-fill"></div><span class="bar-val">SD1</span></div>
+              <div class="emg-bar-cell" id="bar-cell-7"><div class="bar-fill"></div><span class="bar-val">SD2</span></div>
+              <div class="emg-bar-cell" id="bar-cell-8"><div class="bar-fill"></div><span class="bar-val">SD3</span></div>
+            </div>
+            <div class="grid-column" id="col-array-4">
+              <span class="array-hdr">Array 4 (Little)</span>
+              <div class="emg-bar-cell" id="bar-cell-9"><div class="bar-fill"></div><span class="bar-val">SD1</span></div>
+              <div class="emg-bar-cell" id="bar-cell-10"><div class="bar-fill"></div><span class="bar-val">SD2</span></div>
+              <div class="emg-bar-cell" id="bar-cell-11"><div class="bar-fill"></div><span class="bar-val">SD3</span></div>
+            </div>
+          </div>
+          <div class="color-scale-bar mt-2">
+            <span>Low RMS (Blue)</span>
+            <div class="gradient-strip"></div>
+            <span>High RMS (Red)</span>
+          </div>
+        </section>
+
+        <!-- Section e: Raw sEMG Signals Oscilloscope -->
+        <section class="panel glass-panel section-raw-emg">
+          <div class="panel-header">
+            <h3>Raw sEMG Signals Oscilloscope (2048 Hz - 12 Channels)</h3>
+            <span class="badge">Section e</span>
+          </div>
+          <div class="scope-controls">
+            <label>Gain Scale:</label>
+            <input type="range" id="scope-gain-slider" min="1" max="10" value="3" step="0.5" />
+            <span id="gain-val-label">3x</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="scope-canvas" width="700" height="260"></canvas>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right Column: Classifier Status & Session Analytics -->
+      <aside class="sidebar-right">
+        <!-- Section 2.5: Neural Network Classifier Status -->
+        <section class="panel glass-panel section-clf-status">
+          <div class="panel-header">
+            <h3>FFNN Classifier Status</h3>
+            <span class="badge">2-Stage Model</span>
+          </div>
+          <div class="status-box">
+            <div class="status-row">
+              <span>Architecture:</span>
+              <strong class="text-accent">12 -> 20 (tanh) -> 4 (Linear)</strong>
+            </div>
+            <div class="status-row">
+              <span>Stage 2 Perceptron:</span>
+              <strong class="text-accent">Heaviside Step Function</strong>
+            </div>
+            <div class="status-row">
+              <span>Model State:</span>
+              <span id="model-state-badge" class="badge-status untrained">Untrained</span>
+            </div>
+            <div class="status-row">
+              <span>Current Classification:</span>
+              <span id="current-class-output" class="class-output-text">Rest</span>
+            </div>
+            <div class="status-row">
+              <span>Binary Vector:</span>
+              <code id="binary-vector-output">[0, 0, 0, 0]</code>
+            </div>
+          </div>
+          <button id="btn-train-model" class="btn btn-secondary w-full mt-3">⚡ Train Neural Network Now</button>
+        </section>
+
+        <!-- Protocol Test Engine & Metrics -->
+        <section class="panel glass-panel section-test-metrics">
+          <div class="panel-header">
+            <h3>Protocol Performance Metrics</h3>
+            <span class="badge">Paper Benchmarks</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Task Attainment</span>
+              <span class="metric-val" id="metric-attainment">83.3%</span>
+              <span class="metric-sub">Paper Target: ~80%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Reaction Delay (T_delta)</span>
+              <span class="metric-val" id="metric-delay">1.0 s</span>
+              <span class="metric-sub">4 blocks x 250 ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Success Rate</span>
+              <span class="metric-val" id="metric-success-rate">0.85/s</span>
+              <span class="metric-sub">Successes / Sec</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">T_sigma (Subject Response)</span>
+              <span class="metric-val" id="metric-tsigma">600 ms</span>
+              <span class="metric-sub">1000 - (250+150) ms</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section g: Dialog for Saving Signals -->
+        <section class="panel glass-panel section-save-dialog">
+          <div class="panel-header">
+            <h3>Save Signals & Export</h3>
+            <span class="badge">Section g</span>
+          </div>
+          <div class="form-group">
+            <label>Gain:</label>
+            <select id="save-gain" class="input-field"><option value="1000">1000</option></select>
+          </div>
+          <div class="form-group">
+            <label>Sample Rate:</label>
+            <input type="text" value="2048 Hz" readonly class="input-field" />
+          </div>
+          <div class="form-group">
+            <label>User Comments:</label>
+            <textarea id="save-comments" class="input-field" rows="2" placeholder="Subject test observations..."></textarea>
+          </div>
+          <div class="action-buttons">
+            <button id="btn-save-dataset" class="btn btn-success">💾 Save Session</button>
+            <button id="btn-discard" class="btn btn-outline">Discard</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

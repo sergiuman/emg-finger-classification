@@ -1,0 +1,96 @@
+{
+  "subjects": [
+    {
+      "id": 1,
+      "name": "Subject 1",
+      "age": 27,
+      "sex": "Male",
+      "weight_kg": 72,
+      "height_cm": 178,
+      "hand": "Right"
+    },
+    {
+      "id": 2,
+      "name": "Subject 2",
+      "age": 25,
+      "sex": "Male",
+      "weight_kg": 68,
+      "height_cm": 174,
+      "hand": "Right"
+    },
+    {
+      "id": 3,
+      "name": "Subject 3",
+      "age": 29,
+      "sex": "Male",
+      "weight_kg": 75,
+      "height_cm": 182,
+      "hand": "Right"
+    },
+    {
+      "id": 4,
+      "name": "Subject 4",
+      "age": 24,
+      "sex": "Male",
+      "weight_kg": 70,
+      "height_cm": 176,
+      "hand": "Right"
+    },
+    {
+      "id": 5,
+      "name": "Subject 5",
+      "age": 31,
+      "sex": "Male",
+      "weight_kg": 80,
+      "height_cm": 185,
+      "hand": "Right"
+    },
+    {
+      "id": 6,
+      "name": "Subject 6",
+      "age": 24,
+      "sex": "Male",
+      "weight_kg": 66,
+      "height_cm": 171,
+      "hand": "Right"
+    }
+  ],
+  "mvc_calibration": {
+    "1": {
+      "Index": 17.44,
+      "Middle": 21.82,
+      "Ring": 14.85,
+      "Little": 8.44
+    },
+    "2": {
+      "Index": 16.27,
+      "Middle": 18.76,
+      "Ring": 15.25,
+      "Little": 8.04
+    },
+    "3": {
+      "Index": 18.94,
+      "Middle": 20.93,
+      "Ring": 15.12,
+      "Little": 9.62
+    },
+    "4": {
+      "Index": 19.72,
+      "Middle": 21.67,
+      "Ring": 12.88,
+      "Little": 8.23
+    },
+    "5": {
+      "Index": 18.18,
+      "Middle": 18.72,
+      "Ring": 14.73,
+      "Little": 10.86
+    },
+    "6": {
+      "Index": 18.0,
+      "Middle": 21.46,
+      "Ring": 12.73,
+      "Little": 9.32
+    }
+  }
+}
